@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>عاداتي — متتبع العادات اليومية</title>
+<meta name="description" content="تابع عاداتك اليومية بخريطة حرارية للسنة، سلاسل إنجاز، ونسب التزام.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f0d; --card:#111a16; --card2:#0e1512; --line:rgba(140,220,180,.10);
+  --grn:#3ddc97; --grn2:#1db97a; --mint:#a7f3d0; --text:#eafff5; --dim:#7fa394;
+  --gold:#ffd166; --danger:#ff6b6b; --r:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(500px 300px at 90% 0%,rgba(61,220,151,.10),transparent 60%),
+             radial-gradient(400px 300px at 0% 100%,rgba(255,209,102,.06),transparent 60%)}
+.wrap{position:relative;max-width:430px;margin:0 auto;padding:20px 16px 90px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{display:flex;gap:10px;align-items:center}
+.logo .dot{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--grn),var(--grn2));display:grid;place-items:center;box-shadow:0 6px 18px rgba(61,220,151,.3)}
+.logo .dot svg{width:21px;height:21px}
+.logo h1{font-size:22px;font-weight:900}
+.logo small{display:block;font-size:10.5px;color:var(--dim);font-weight:400}
+.today-pill{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 13px;font-size:11.5px;color:var(--mint);font-weight:600}
+
+.progress-hero{background:linear-gradient(145deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;display:flex;align-items:center;gap:18px}
+.pRing{position:relative;width:92px;height:92px;flex-shrink:0}
+.pRing svg{transform:rotate(-90deg)}
+.pRing .bgc{fill:none;stroke:rgba(255,255,255,.07);stroke-width:9}
+.pRing .fgc{fill:none;stroke:url(#ggrad);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.34,1.3,.64,1)}
+.pRing .num{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:900;color:var(--grn)}
+.pRing .num small{font-size:9px;color:var(--dim);display:block;text-align:center;font-weight:400}
+.pHero-txt h2{font-size:16px;font-weight:800;margin-bottom:3px}
+.pHero-txt p{font-size:12px;color:var(--dim);line-height:1.7}
+
+.addRow{display:flex;gap:8px;margin-bottom:16px}
+.addRow input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px;color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:.2s}
+.addRow input:focus{border-color:var(--grn)}
+.addRow button{width:50px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--grn),var(--grn2));cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.addRow button:active{transform:scale(.9)}
+.addRow button svg{width:20px;height:20px;stroke:#05251a}
+.emojiPick{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.emojiPick::-webkit-scrollbar{display:none}
+.emojiPick button{min-width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;transition:.2s}
+.emojiPick button.sel{border-color:var(--grn);background:rgba(61,220,151,.12);transform:scale(1.08)}
+
+.habit{background:linear-gradient(145deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;animation:pop .35s cubic-bezier(.34,1.4,.64,1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.habit-top{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.habit .em{font-size:24px;width:46px;height:46px;background:rgba(255,255,255,.05);border-radius:14px;display:grid;place-items:center;flex-shrink:0}
+.habit .nm{flex:1}
+.habit .nm b{display:block;font-size:15.5px;font-weight:800}
+.habit .nm span{font-size:11px;color:var(--dim)}
+.streak-chip{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.25);color:var(--gold);font-size:11px;font-weight:800;padding:5px 10px;border-radius:11px;white-space:nowrap}
+.big-check{width:52px;height:52px;border-radius:17px;border:2px solid rgba(255,255,255,.15);background:transparent;cursor:pointer;display:grid;place-items:center;transition:.25s;flex-shrink:0}
+.big-check svg{width:24px;height:24px;stroke:#fff;opacity:0;transform:scale(.4);transition:.25s cubic-bezier(.34,1.56,.64,1)}
+.big-check.on{background:linear-gradient(135deg,var(--grn),var(--grn2));border-color:transparent;box-shadow:0 6px 20px rgba(61,220,151,.4)}
+.big-check.on svg{opacity:1;transform:scale(1);stroke:#05251a}
+.heatmap{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;direction:ltr;margin-bottom:10px}
+.heatmap i{width:100%;aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.06)}
+.heatmap i.l1{background:rgba(61,220,151,.35)}
+.heatmap i.l2{background:rgba(61,220,151,.65)}
+.heatmap i.l3{background:var(--grn)}
+.heatmap i.tdy{outline:1.5px solid var(--gold);outline-offset:-1px}
+.habit-foot{display:flex;justify-content:space-between;align-items:center}
+.habit-foot .rate{font-size:11px;color:var(--dim)}
+.habit-foot .rate b{color:var(--grn)}
+.habit-foot .del{background:none;border:0;color:var(--dim);cursor:pointer;opacity:.5;font-size:11px;font-family:inherit;transition:.2s}
+.habit-foot .del:hover{opacity:1;color:var(--danger)}
+.week-strip{display:flex;gap:5px;direction:ltr;justify-content:flex-end;margin-bottom:4px}
+.week-strip i{width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:11px;font-style:normal;color:var(--dim)}
+.week-strip i.done{background:rgba(61,220,151,.25);color:var(--grn)}
+.week-strip i.done::after{content:"✓"}
+.empty{text-align:center;padding:36px 20px;color:var(--dim)}
+.empty .big{font-size:44px;margin-bottom:10px}
+.empty p{font-size:13.5px;line-height:1.8}
+.sec-title{font-size:13px;font-weight:800;color:var(--dim);margin:4px 2px 12px;letter-spacing:.3px}
+footer{text-align:center;color:var(--dim);font-size:11px;padding-top:12px;opacity:.7}
+@media(min-width:431px){body{display:flex;justify-content:center}.wrap{width:430px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#05251a" stroke-width="2.6" stroke-linecap="round"><path d="M12 22c5.5-3.5 8-7.6 8-12a8 8 0 10-16 0c0 4.4 2.5 8.5 8 12z"/><path d="M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg></div>
+      <div><h1>عاداتي</h1><small>خطوة صغيرة كل يوم</small></div>
+    </div>
+    <div class="today-pill" id="todayPill"></div>
+  </header>
+
+  <div class="progress-hero">
+    <div class="pRing">
+      <svg width="92" height="92" viewBox="0 0 92 92">
+        <defs><linearGradient id="ggrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3ddc97"/><stop offset="100%" stop-color="#1db97a"/></linearGradient></defs>
+        <circle class="bgc" cx="46" cy="46" r="40"/>
+        <circle class="fgc" id="ringFg" cx="46" cy="46" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+      </svg>
+      <div class="num" id="ringNum">0%<small>النهارده</small></div>
+    </div>
+    <div class="pHero-txt">
+      <h2 id="heroTitle">يومك مستنيك 🌱</h2>
+      <p id="heroSub">علّم على عاداتك أول ما تخلصها، وشوف سلسلتك بتكبر.</p>
+    </div>
+  </div>
+
+  <div class="emojiPick" id="emojiPick"></div>
+  <div class="addRow">
+    <input id="habitInput" placeholder="عادة جديدة… (مثال: قراءة ١٠ صفحات)" maxlength="45">
+    <button id="addBtn" aria-label="إضافة"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+
+  <div class="sec-title">عاداتك</div>
+  <div id="list"></div>
+
+  <footer>الاستمرارية أهم من الكمال 🌿</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const EMOJIS=['💧','📖','🏃','🧘','🕌','💪','🥗','😴','✍️','🦷','🚭','📵','🎧','🧠','☀️','🙏'];
+let picked=EMOJIS[0];
+let S=JSON.parse(localStorage.getItem('adaty')||'null')||{habits:[]};
+const save=()=>localStorage.setItem('adaty',JSON.stringify(S));
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monthsAR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const daysAR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+$('#todayPill').textContent=daysAR[new Date().getDay()]+' '+new Date().getDate()+' '+monthsAR[new Date().getMonth()];
+$('#emojiPick').innerHTML=EMOJIS.map((e,i)=>`<button class="${i===0?'sel':''}" data-e="${e}">${e}</button>`).join('');
+$('#emojiPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;picked=b.dataset.e;document.querySelectorAll('#emojiPick button').forEach(x=>x.classList.toggle('sel',x===b))};
+
+function streakOf(h){
+  let s=0;const t=new Date();
+  if(!h.log[dayKey()])t.setDate(t.getDate()-1);
+  for(let i=0;i<370;i++){
+    const k=dayKey(new Date(t.getTime()-i*864e5));
+    if(h.log[k])s++;else break;
+  }
+  return s;
+}
+function rateOf(h){
+  const start=new Date(h.created),now=new Date();
+  const days=Math.max(1,Math.round((now-start)/864e5)+1);
+  const done=Object.keys(h.log).length;
+  return Math.min(100,Math.round(done/days*100));
+}
+function render(){
+  const el=$('#list');
+  if(!S.habits.length){
+    el.innerHTML=`<div class="empty"><div class="big">🌱</div><p>مفيش عادات لسه.<br>اختار إيموجي واكتب أول عادة فوق — الصلاة، المشي، القراءة، أي حاجة صغيرة.</p></div>`;
+  }else{
+    const today=dayKey();
+    el.innerHTML=S.habits.map(h=>{
+      const st=streakOf(h),done=!!h.log[today];
+      // week strip (last 7 days)
+      let ws='';for(let i=6;i>=0;i--){const k=dayKey(new Date(Date.now()-i*864e5));ws+=`<i class="${h.log[k]?'done':''}">${h.log[k]?'':new Date(Date.now()-i*864e5).getDate()}</i>`}
+      // heatmap: last 12 weeks (84 cells, 7 rows x 12 cols)
+      let hm='';for(let c=83;c>=0;c--){
+        const k=dayKey(new Date(Date.now()-c*864e5));
+        const v=h.log[k];
+        const lvl=v?(v>=3?'l3':v>=2?'l2':'l1'):'';
+        hm+=`<i class="${lvl} ${k===today?'tdy':''}"></i>`;
+      }
+      return `<div class="habit" data-id="${h.id}">
+        <div class="habit-top">
+          <div class="em">${h.emoji}</div>
+          <div class="nm"><b>${h.name}</b><span>بدأت ${new Date(h.created).getDate()} ${monthsAR[new Date(h.created).getMonth()]}</span></div>
+          ${st>0?`<div class="streak-chip">🔥 ${st} يوم</div>`:''}
+          <button class="big-check ${done?'on':''}" data-a="tog"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></button>
+        </div>
+        <div class="week-strip">${ws}</div>
+        <div class="heatmap">${hm}</div>
+        <div class="habit-foot">
+          <span class="rate">نسبة الالتزام: <b>${rateOf(h)}%</b></span>
+          <button class="del" data-a="del">حذف العادة</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  // hero
+  const total=S.habits.length,doneToday=S.habits.filter(h=>h.log[dayKey()]).length;
+  const p=total?Math.round(doneToday/total*100):0;
+  $('#ringFg').style.strokeDashoffset=251.3*(1-p/100);
+  $('#ringNum').innerHTML=p+'%<small>النهارده</small>';
+  $('#heroTitle').textContent=!total?'يومك مستنيك 🌱':p===100?'يوم مكتمل! مبروك 🎉':p>=50?'نص الطريق خلص 💪':'يومك مستنيك 🌱';
+  $('#heroSub').textContent=!total?'ضيف أول عادة وابدأ سلسلتك.':`خلصت ${doneToday} من ${total} عادات النهارده.`;
+}
+$('#list').onclick=e=>{
+  const card=e.target.closest('.habit');if(!card)return;
+  const id=+card.dataset.id,h=S.habits.find(x=>x.id===id);
+  const a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='tog'){
+    const k=dayKey();
+    if(h.log[k])delete h.log[k];else h.log[k]=Date.now();
+    save();render();
+    if(h.log[k]&&navigator.vibrate)navigator.vibrate(30);
+  }else if(a==='del'){
+    if(confirm('تحذف "'+h.name+'" بكل سجلها؟')){S.habits=S.habits.filter(x=>x.id!==id);save();render()}
+  }
+};
+function add(){
+  const v=$('#habitInput').value.trim();if(!v)return;
+  S.habits.unshift({id:Date.now(),name:v,emoji:picked,created:Date.now(),log:{}});
+  $('#habitInput').value='';save();render();
+  if(navigator.vibrate)navigator.vibrate(20);
+}
+$('#addBtn').onclick=add;
+$('#habitInput').onkeydown=e=>{if(e.key==='Enter')add()};
+render();
+</script>
+</body>
+</html>
